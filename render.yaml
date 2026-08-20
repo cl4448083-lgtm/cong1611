@@ -1,0 +1,55 @@
+# ============================================================
+# Maison Noir - Render Blueprint (Backend)
+# Deploy backend API lên Render bằng file này
+# ============================================================
+# Cách dùng:
+#   1. Push toàn bộ mã nguồn lên GitHub
+#   2. Trên Render.com: New -> Blueprint -> chọn repo GitHub
+#   3. Render tự động nhận file render.yaml này và tạo service
+# ============================================================
+
+services:
+  - type: web
+    name: maison-noir-backend
+    runtime: node
+    plan: free
+    rootDir: .
+    buildCommand: >-
+      cd backend &&
+      npm install &&
+      npx prisma generate
+    startCommand: >-
+      cd backend &&
+      npx prisma db push &&
+      node db-setup.js &&
+      node src/server.js
+    healthCheckPath: /api/health
+    disk:
+      name: maison-noir-data
+      mountPath: /opt/render/project/src/backend
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: DATABASE_URL
+        value: file:./dev.db
+      - key: UPLOAD_PROVIDER
+        value: local
+      # URL backend Render (dùng để build absolute URL cho uploads local)
+      - key: BACKEND_URL
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: SESSION_SECRET
+        sync: false
+      # Cloudinary (tùy chọn - nếu muốn lưu ảnh trên cloud thay vì local)
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false

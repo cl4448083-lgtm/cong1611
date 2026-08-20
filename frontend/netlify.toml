@@ -1,0 +1,49 @@
+# ============================================================
+# Maison Noir - Netlify config (Frontend)
+# Deploy frontend (React + Vite) lên Netlify
+# ============================================================
+# Cách dùng:
+#   1. Push code lên GitHub
+#   2. Trên Netlify: Add new site -> Import from Git -> chọn repo
+#   3. Điền các giá trị trong [build] và [context.production.environment] bên dưới
+# ============================================================
+
+[build]
+  # Thư mục gốc của frontend
+  base = "frontend"
+  # Lệnh build
+  command = "npm ci && npm run build"
+  # Thư mục chứa sản phẩm build (output)
+  publish = "dist"
+
+# Redirect /api/* sang backend Render
+[[redirects]]
+  from = "/api/*"
+  to = "https://maison-noir-backend.onrender.com/api/:splat"
+  status = 200
+  force = true
+
+# Redirect /uploads/* sang backend Render (ảnh/video upload local)
+[[redirects]]
+  from = "/uploads/*"
+  to = "https://maison-noir-backend.onrender.com/uploads/:splat"
+  status = 200
+  force = true
+
+# SPA fallback: mọi route trả về index.html (React Router)
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[context.production.environment]
+  # URL backend đầy đủ (nếu frontend cần gọi trực tiếp)
+  VITE_API_URL = "https://maison-noir-backend.onrender.com/api"
+
+# Cấu hình headers an toàn
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "SAMEORIGIN"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
